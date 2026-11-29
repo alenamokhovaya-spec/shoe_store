@@ -95,6 +95,46 @@ docker compose exec db pg_isready -U shoe_user -d shoe_store
 docker compose stop
 docker compose start
 
+Постоянное хранение и сети
+В проекте настроено постоянное хранение данных PostgreSQL и изолированная сеть для взаимодействия сервисов.
+
+Именованный том (Volume)
+Для сохранения данных базы данных используется именованный том db_data.
+
+Он монтируется в контейнер db по пути /var/lib/postgresql (для PostgreSQL 18+).
+
+Благодаря тому, данные сохраняются даже при удалении или пересоздании контейнера (например, командой docker compose down или docker compose up --force-recreate).
+
+Резервное копирование и восстановление
+Резервные копии сохраняются в локальную папку backups/, которая исключена из Git (добавлена в .gitignore).
+
+Создание резервной копии:
+
+bash
+# Создать дамп базы внутри контейнера
+docker compose exec db pg_dump -U shoe_user -d shoe_store -f /tmp/backup.sql
+# Скопировать дамп на компьютер
+docker compose cp db:/tmp/backup.sql ./backups/backup.sql
+Восстановление из резервной копии:
+
+bash
+# Скопировать дамп в контейнер
+docker compose cp ./backups/backup.sql db:/tmp/restore.sql
+# Выполнить восстановление
+docker compose exec db psql -v ON_ERROR_STOP=1 -U shoe_user -d shoe_store -f /tmp/restore.sql
+(Примечание: замените shoe_user и shoe_store на ваши актуальные значения из .env, если они отличаются).
+
+Запуск проекта
+bash
+docker compose up -d --build
+Сетевые адреса
+Внутри Docker-сети (shoe-backend): Сервисы общаются по именам. Например, db-check подключается к базе по адресу db:5432.
+
+Из Windows (хост-системы): Приложение PyQt5 подключается к базе через опубликованный порт 127.0.0.1:5433. Порт доступен только на локальном интерфейсе.
+
+⚠️ Важное предупреждение
+Никогда не выполняйте docker compose down -v, если не хотите потерять данные!
+Флаг -v удаляет именованные тома, объявленные в compose.yaml. Это приведет к полной потере данных в базе PostgreSQL. Для обычной остановки используйте docker compose down (без -v).
 ## Автор
 
 alenamokhovaya-spec
