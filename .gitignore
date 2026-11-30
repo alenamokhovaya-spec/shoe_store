@@ -23,3 +23,10 @@ config.py
 
 # Бэкапы базы данных
 backups/
+
+build/
+dist/
+.venv/
+ShoeStore-release.zip
+config.ini
+ShoeStore-release/

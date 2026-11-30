@@ -135,6 +135,47 @@ docker compose up -d --build
 ⚠️ Важное предупреждение
 Никогда не выполняйте docker compose down -v, если не хотите потерять данные!
 Флаг -v удаляет именованные тома, объявленные в compose.yaml. Это приведет к полной потере данных в базе PostgreSQL. Для обычной остановки используйте docker compose down (без -v).
+
+## Сборка Windows-приложения
+
+Приложение упаковано в исполняемый файл (EXE) с помощью **PyInstaller** в режиме `onedir`.
+
+*   **Версия Python:** 3.13.x (уточните вашу версию, если она отличается).
+*   **Версия PyInstaller:** 6.22.x.
+*   **Команда сборки:**
+    ```bash
+    python -m PyInstaller --noconfirm --clean --onedir --name ShoeStore --add-data "assets:assets" main.py
+Структура сборки
+dist/ShoeStore/ — готовый к запуску каталог. Содержит ShoeStore.exe и папку _internal с библиотеками. Нельзя переносить только EXE, необходимо копировать папку целиком.
+
+ShoeStore.spec — файл конфигурации сборки, сохранен в репозитории для воспроизводимости.
+
+Конфигурация
+Приложение использует внешний файл config.ini, который должен находиться в той же папке, что и ShoeStore.exe. Это позволяет менять настройки подключения к базе данных без повторной пересборки программы.
+
+text
+
+---
+
+### 💾 3. Что делать дальше (Git)
+
+После того как вы создали и отредактировали эти файлы:
+
+1. **Проверьте `.gitignore`**. Убедитесь, что там есть строки для исключения временных файлов сборки и архивов:
+   ```text
+   build/
+   dist/
+   .venv/
+   ShoeStore-release/
+   ShoeStore-release.zip
+Сделайте коммит (как требует задание):
+
+powershell
+git status
+git add README.md INSTALL.md .gitignore ShoeStore.spec
+git commit -m "Подготовлена Windows-сборка и комплект поставки"
+git push -u origin feature/windows-build
+
 ## Автор
 
 alenamokhovaya-spec
